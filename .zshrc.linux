@@ -292,12 +292,9 @@ alias vi='nvim'
 alias v=nvim
 export PATH="$PATH:$HOME/.local/share/nvim/mason/bin"
 
-# nvm setting
-#export NVM_DIR="$HOME/.nvm"
-#[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-#[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
-export PATH="$PATH:/home/jackyyeh/.nvm/versions/node/v24.11.0/bin"
+# Load nvm and its default Node version.
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 
 export COLORTERM=truecolor
 
