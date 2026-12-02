@@ -1,6 +1,6 @@
 # Office VPN on the jump host: just vpn <recipe>. Run `just vpn` to list them.
 
-host := "jackyyeh@192.168.0.197"
+host := "jackyyeh@mx-beelink.home"
 conn := "jackyyeh-mws_linux"
 
 # List recipes
