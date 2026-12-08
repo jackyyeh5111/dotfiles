@@ -1,6 +1,6 @@
 ---
 name: jacky-commit-msg
-description: "Writes or rewrites a git commit message or PR description in simple, everyday words with an airy, easy-to-scan layout (Problem / Fix, plus Tests only when a test matters, each heading followed by a blank line and short indented sentences), adding a short usage example whenever the change adds something people run or call (a command, option, or API), and a tiny pure-text diagram or code snippet for a bug only when prose can't explain it. Always write two drafts: follow the guide, then rewrite for clarity with plain words and a small ASCII diagram when helpful. Use whenever the user asks to write, reword, amend, or clean up a commit message or PR message/description, e.g. 'modify last commit msg', 'write the PR msg', 'make the commit message clearer', 'commit msg looks too crowded'."
+description: "Writes or rewrites a git commit message or PR description in simple, everyday words with an airy, easy-to-scan layout (Problem / Fix, plus Tests only when a test matters, each heading followed by a blank line and short indented sentences), adding a short usage example whenever the change adds something people run or call (a command, option, or API), and a simple plain-text Before / After in the body for meaningful behavior or structure changes. Always write two drafts: follow the guide, then rewrite for clarity with plain words and a small ASCII diagram when helpful. Use whenever the user asks to write, reword, amend, or clean up a commit message or PR message/description, e.g. 'modify last commit msg', 'write the PR msg', 'make the commit message clearer', 'commit msg looks too crowded'."
 user-invocable: true
 argument-hint: "[commit ref or PR number; default: HEAD]"
 ---
@@ -40,7 +40,8 @@ asks to see both.
    Layout rules:
    - Put a blank line after each heading, and between headings.
    - Indent every body line by 2 spaces under its heading.
-   - One short, complete sentence per line. End it with a period.
+   - Write prose as short, complete sentences, one per line with a period.
+   - Before / After labels and diagram lines may use short phrases.
    - Use a blank line inside a section to split a separate thought.
    - No `-` bullets and no `Component:` prefixes; they make it look busy.
 
@@ -61,18 +62,27 @@ asks to see both.
        bash run_test.sh quick          # after each change
    ```
 
-5. **Use a small text visual when it makes the explanation easier.**
-   A 2–4 line ASCII diagram can show cause and effect, a sequence, or
-   before/after behavior. A 1–3 line code snippet can show a failing call.
-   Use the visual in place of the prose it explains; otherwise keep prose.
+5. **Show a simple Before / After in the body.** For a meaningful
+   behavior or structure change, put a small comparison in the Fix section.
+   Use the same input, action, or flow on both sides so the change is clear
+   at a glance. Keep the Problem section for the cause and any missing
+   context; let the comparison replace prose describing the same change.
 
    ```
-     Passing a list of arrays failed with a TypeError:
+   Fix:
 
-       outputs = accl.run([x1, x2], stream_id=0)   # TypeError
+     Before: int64 label -> float32 output
+     After:  int64 label -> int64 output
    ```
 
-   Never use markdown tables, box-drawing art, or anything wider than ~72 columns.
+   Use 2–6 lines of plain text. Short sentences, a tiny code example, or
+   ASCII arrows (`->`) are enough. For a refactor, show only the calls or
+   owners that changed. Use counts only when confirmed by the diff.
+   Describe behavior from the diff; claim a test passed only if it ran.
+   Skip the comparison for trivial changes with no useful contrast.
+   Keep the usage example from step 4 when it adds information.
+   Never use diff blocks, markdown tables, box-drawing art, or anything
+   wider than ~72 columns.
 
 6. **Second pass: rewrite the entire message for clarity.** Write a new
    version of the subject and body, rather than just checking the first
@@ -82,8 +92,8 @@ asks to see both.
    - Use everyday words and short sentences. Keep jargon only when needed
      for accuracy or to name something the reader needs to find in code.
    - Cut repetition, side details, and sentences that add no useful meaning.
-   - Consider the ASCII visual from step 5 if it makes the explanation
-     easier to understand than prose alone.
+   - Keep the Before / After from step 5 concrete and easy to compare;
+     remove prose that repeats it.
    - Preserve the facts, important limits, required usage example, and layout.
    - Aim for 3–7 body sentences; trivial changes may stay shorter.
 
@@ -159,8 +169,9 @@ Problem:
 
 Fix:
 
-  The main thread now waits for Ctrl+C or kill.
-  Then it shuts the server down normally.
+  Before: Ctrl+C or kill -> hangs or skips cleanup
+  After:  Ctrl+C or kill -> main thread shuts down normally
+
   Worker threads are never interrupted by these signals.
 ```
 
@@ -203,7 +214,9 @@ Problem:
 
 Fix:
 
-  Add a quick mode that skips those repeats.
+  Before: every check -> full test run
+  After:  quick mode -> skips repeated tests
+
   Running with no arguments still runs everything.
 
     bash run_test.sh                # everything
