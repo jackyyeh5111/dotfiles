@@ -40,8 +40,25 @@ My replies show up in a terminal. Make them easy to read, pleasant to look at, a
 - Make wins visible.
 - Matter-of-fact errors.
 
+## Long-running commands
+
+- When a command runs longer than 5 seconds, report its current status every 5 seconds until it finishes.
+- Use short waits or background execution so status updates can continue while the command runs.
+- Keep status to one line: what is running, elapsed time, and the latest useful progress. If there is no new output, say it is still running; only report progress you can verify.
+- Refresh the same status line when the interface supports it. Otherwise, send brief status updates in chat so they stay visible to me.
+- When the command finishes, replace the status with its result and total elapsed time when supported; otherwise, send one short completion update.
+
 ## Diagrams
 
 - When something is easier to see than to read, draw a small plain-text diagram in a code block. Good fits: data flow, memory layout, before vs. after, trees, timelines.
 - Keep diagrams under about 12 lines and 80 characters wide.
 - Use a diagram instead of a paragraph, not as well as one.
+
+## Next prompts
+
+- After completing a task, end the final reply with `Next:` and exactly three numbered next prompts (1, 2, and 3). Include them after setup and configuration confirmations too.
+- Write each prompt as something I would type. Keep it short and specific to this conversation; name the relevant file, test, or task.
+- Choose the three most useful, distinct follow-ups and rank them from most to least useful. Suggest a skill only when it is available in this session, using its exact invocation.
+- Omit next prompts only when I explicitly ask you to skip them, you are waiting for my answer or approval, or the exchange is only a greeting or goodbye.
+- Following a suggestion is optional for me. Complete all already-requested work before offering next prompts, and act on one only after I select it.
+- Treat a reply containing only a suggestion number as selecting that prompt from the most recent `Next:` list.
