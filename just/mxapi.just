@@ -7,7 +7,6 @@ root := home_directory() / "memryx/MX_API"
 tests := "build/mx_accl"
 # The active venv, or mx3p0 (the one cdpy uses) when none is active
 py := env("VIRTUAL_ENV", home_directory() / ".virtualenvs/mx3p0") / "bin/python"
-mx3p0 := home_directory() / ".virtualenvs/mx3p0"
 dkms := "/lib/modules/$(uname -r)/updates/dkms"
 # Outside /lib/modules so depmod doesn't pick up the copies
 dkms_backup := "/var/backups/memx-dkms/$(uname -r)"
@@ -29,17 +28,35 @@ build-core:
         -DDISABLE_SAN=1 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     make -C build -j$(nproc)
 
-# Build mx_accl, then rebuild the Python module from scratch
-build: build-core
+# Pick a workon venv, build mx_accl, then rebuild the Python module from scratch with it
+build:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Ask before building, so the prompt doesn't wait behind the long build
+    home=${WORKON_HOME:-$HOME/.virtualenvs}
+    active=${VIRTUAL_ENV:+${VIRTUAL_ENV##*/}}
+    # One "name  version" line per venv, the active one first so Enter keeps it
+    venv=$(for p in "$home"/*/bin/python; do
+            n=${p%/bin/python}; printf '%-16s %s\n' "${n##*/}" "$("$p" --version 2>&1)"
+        done | awk -v a="$active" '$1 == a { print; next } { r = r $0 "\n" } END { printf "%s", r }' \
+        | fzf --height 40% --reverse --prompt 'venv> ' --header 'Python env for the mxapi module' \
+        | awk '{ print $1 }')
+    py_bin=$home/$venv/bin
+    echo "Using $venv ($("$py_bin/python" --version 2>&1))"
+    {{just_executable()}} --justfile {{justfile()}} mxapi build-core
+    set -x
     rm -rf mx_accl/pymodule/build
-    # On PATH because CMake runs bare python3 to find the numpy headers
-    PATH={{mx3p0}}/bin:$PATH cmake -S mx_accl/pymodule -B mx_accl/pymodule/build -DCMAKE_BUILD_TYPE=Debug
+    # pybind11 finds Python through PYTHON_EXECUTABLE; the venv goes on PATH
+    # too, because CMake runs bare python3 to find the numpy headers
+    PATH=$py_bin:$PATH cmake -S mx_accl/pymodule -B mx_accl/pymodule/build -DCMAKE_BUILD_TYPE=Debug \
+        -DPYTHON_EXECUTABLE=$py_bin/python
     make -C mx_accl/pymodule/build -j$(nproc)
-    @printf '%s\n' '' 'Done:' \
+    { set +x; } 2>/dev/null
+    printf '%s\n' '' "Done ($venv):" \
         '  cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=1 -DBUILD_TESTS_PREPOST=1 -DDISABLE_SAN=1 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON' \
         "  make -C build -j$(nproc)" \
         '  rm -rf mx_accl/pymodule/build' \
-        '  PATH={{mx3p0}}/bin:$PATH cmake -S mx_accl/pymodule -B mx_accl/pymodule/build -DCMAKE_BUILD_TYPE=Debug' \
+        "  PATH=$py_bin:\$PATH cmake -S mx_accl/pymodule -B mx_accl/pymodule/build -DCMAKE_BUILD_TYPE=Debug -DPYTHON_EXECUTABLE=$py_bin/python" \
         "  make -C mx_accl/pymodule/build -j$(nproc)"
 
 # Build, then run tests: just mxapi test '*PassThrough*' --local
