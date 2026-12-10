@@ -35,6 +35,8 @@
         "meta+o": "chat:fastMode",
         "meta+t": "chat:thinkingToggle",
         "meta+w": "chat:workflowKeywordToggle",
+        "meta+,": "chat:decreaseEffort",
+        "meta+.": "chat:increaseEffort",
         "enter": "chat:submit",
         "ctrl+x enter": "chat:queueSubmit",
         "ctrl+j": "chat:newline",
