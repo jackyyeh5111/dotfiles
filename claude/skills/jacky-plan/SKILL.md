@@ -47,7 +47,16 @@ Produce a detailed implementation plan that covers:
 - Critically review the plan for missing cases (error paths, other modes,
   cleanup, compatibility) and unnecessary complexity (new flags, state, or
   layers that an existing path could handle).
-- Fix what you find, then present the final plan for approval with
-  ExitPlanMode.
+- Fix what you find, then save the complete reviewed plan as a Markdown
+  file directly in the current working directory before presenting it for
+  approval. This file is required every time a plan is finished; a chat-only
+  plan is not complete.
+- Use a descriptive filename such as `<feature>_plan.md`. Update the same
+  file when revising that plan; preserve unrelated existing files.
+- Saving the plan file is part of planning and does not require approval
+  to implement. If Plan Mode blocks the write, complete it through the
+  permitted planning-file workflow before declaring the plan finished.
+- Present the final plan for approval with ExitPlanMode and include a link
+  to the saved file in the final reply.
 
 Do not modify code until the user explicitly approves the plan.
