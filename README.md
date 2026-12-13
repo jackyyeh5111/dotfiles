@@ -83,6 +83,21 @@ Authentication, sessions, caches, installed plugins and synced skills stay local
 Plugin selections are saved in `config.toml`; use Codex's `/plugins` to install
 them on a new machine. Linux and macOS can use different home and checkout paths.
 
+## Image paste from Mac to Linux
+
+Start the Herdr client on the Mac, using the Linux host from your SSH config:
+
+```zsh
+herdr --remote memryx-jacky
+# After loading .zshrc.mac, the shortcut is: hrr memryx-jacky
+```
+
+Copy a screenshot, focus the remote Codex prompt, and press **Ctrl+V**.
+Herdr reads the Mac clipboard and transfers the image to the Linux pane on
+demand. This avoids waiting for `ssh-clipboard` to synchronize the image before
+Codex can paste it. An SSH session that launches `herdr` on Linux still depends
+on that background clipboard sync. Use `--session <name>` for a named session.
+
 ## What `setup.mac.sh` installs
 
 Same set, via Homebrew, minus what macOS already provides:
