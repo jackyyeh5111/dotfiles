@@ -687,6 +687,19 @@ local diffview = {
 
             actions.toggle_files()
 
+            -- Diffview only moves the panel cursor while the panel is open, and
+            -- saving a file re-renders the list, so a reopened panel lands on a
+            -- stale line. Put the cursor back on the file (or, in file
+            -- history, the commit) being diffed.
+            local panel = view and view.panel
+            if panel and panel:is_open() then
+                if panel.highlight_cur_file then
+                    panel:highlight_cur_file()
+                elseif panel.highlight_item and panel:cur_file() then
+                    panel:highlight_item(panel:cur_file())
+                end
+            end
+
             if not ratio then return end
             if not (vim.api.nvim_win_is_valid(wins[1]) and vim.api.nvim_win_is_valid(wins[2])) then return end
             local total = vim.api.nvim_win_get_width(wins[1]) + vim.api.nvim_win_get_width(wins[2])
