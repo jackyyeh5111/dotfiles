@@ -21,15 +21,15 @@ udriver_backup := "/var/backups/memx-udriver"
 default:
     @{{just_executable()}} --justfile {{justfile()}} --list mxapi
 
-# Configure (Debug, tests, no sanitizer) and build
+# Configure (Debug by default, tests, no sanitizer) and build
 [private]
-build-core:
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=1 -DBUILD_TESTS_PREPOST=1 \
+build-core type="Debug":
+    cmake -S . -B build -DCMAKE_BUILD_TYPE={{type}} -DBUILD_TESTS=1 -DBUILD_TESTS_PREPOST=1 \
         -DDISABLE_SAN=1 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     make -C build -j$(nproc)
 
 # Pick a workon venv, build mx_accl, then rebuild the Python module from scratch with it
-build:
+build type="Debug":
     #!/usr/bin/env bash
     set -euo pipefail
     # Ask before building, so the prompt doesn't wait behind the long build
@@ -43,21 +43,24 @@ build:
         | awk '{ print $1 }')
     py_bin=$home/$venv/bin
     echo "Using $venv ($("$py_bin/python" --version 2>&1))"
-    {{just_executable()}} --justfile {{justfile()}} mxapi build-core
+    {{just_executable()}} --justfile {{justfile()}} mxapi build-core {{type}}
     set -x
     rm -rf mx_accl/pymodule/build
     # pybind11 finds Python through PYTHON_EXECUTABLE; the venv goes on PATH
     # too, because CMake runs bare python3 to find the numpy headers
-    PATH=$py_bin:$PATH cmake -S mx_accl/pymodule -B mx_accl/pymodule/build -DCMAKE_BUILD_TYPE=Debug \
+    PATH=$py_bin:$PATH cmake -S mx_accl/pymodule -B mx_accl/pymodule/build -DCMAKE_BUILD_TYPE={{type}} \
         -DPYTHON_EXECUTABLE=$py_bin/python
     make -C mx_accl/pymodule/build -j$(nproc)
     { set +x; } 2>/dev/null
-    printf '%s\n' '' "Done ($venv):" \
-        '  cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=1 -DBUILD_TESTS_PREPOST=1 -DDISABLE_SAN=1 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON' \
+    printf '%s\n' '' "Done ($venv, {{type}}):" \
+        '  cmake -S . -B build -DCMAKE_BUILD_TYPE={{type}} -DBUILD_TESTS=1 -DBUILD_TESTS_PREPOST=1 -DDISABLE_SAN=1 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON' \
         "  make -C build -j$(nproc)" \
         '  rm -rf mx_accl/pymodule/build' \
-        "  PATH=$py_bin:\$PATH cmake -S mx_accl/pymodule -B mx_accl/pymodule/build -DCMAKE_BUILD_TYPE=Debug -DPYTHON_EXECUTABLE=$py_bin/python" \
+        "  PATH=$py_bin:\$PATH cmake -S mx_accl/pymodule -B mx_accl/pymodule/build -DCMAKE_BUILD_TYPE={{type}} -DPYTHON_EXECUTABLE=$py_bin/python" \
         "  make -C mx_accl/pymodule/build -j$(nproc)"
+
+# Same as build, but in Release mode
+build-release: (build "Release")
 
 # Build, then run tests: just mxapi test '*PassThrough*' --local
 test filter="*" *flags: build-core
