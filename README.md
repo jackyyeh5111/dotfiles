@@ -102,7 +102,10 @@ Same set, via Homebrew, minus what macOS already provides:
 - Docker Desktop (cask)
 - Neovim, yazi, herdr (brew), Claude Code (install script)
 - Ghostty (cask — unlike Linux, it's automated here)
+- VS Code (cask), plus the extensions listed in `vscode/extensions.txt`.
+  Refresh the list with `code --list-extensions > vscode/extensions.txt`
 - Symlinks all dotfiles into place, with `.zshrc.mac` as `~/.zshrc`
+- Symlinks VS Code's `settings.json` and `keybindings.json` from `vscode/`
 - `git config --global core.editor nvim`, plus delta as git's pager
 - Best-effort bootstrap of nvim and yazi plugins
 

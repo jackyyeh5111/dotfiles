@@ -540,6 +540,15 @@ setup_ghostty() {
 }
 
 # ============================================================================
+# VS Code (the app; its extensions come later, see bootstrap_vscode_extensions)
+# ============================================================================
+
+setup_vscode() {
+  step "Installing VS Code"
+  brew_install_cask visual-studio-code "Visual Studio Code.app"
+}
+
+# ============================================================================
 # Symlink all dotfiles into place
 # ============================================================================
 
@@ -553,6 +562,8 @@ link_dotfiles() {
   link "$DOTFILES_DIR/just/justfile"    "$HOME/.justfile"
   link "$DOTFILES_DIR/ghostty.config"   "$HOME/.config/ghostty/config"
   link "$DOTFILES_DIR/herdr_config.toml" "$HOME/.config/herdr/config.toml"
+  link "$DOTFILES_DIR/vscode/settings.json"    "$HOME/Library/Application Support/Code/User/settings.json"
+  link "$DOTFILES_DIR/vscode/keybindings.json" "$HOME/Library/Application Support/Code/User/keybindings.json"
   link "$DOTFILES_DIR/nvim"             "$HOME/.config/nvim"
 
   link "$DOTFILES_DIR/yazi/yazi_keymap.toml" "$HOME/.config/yazi/keymap.toml"
@@ -626,6 +637,34 @@ bootstrap_yazi_plugins() {
 }
 
 # ============================================================================
+# Install VS Code extensions from vscode/extensions.txt (best-effort; not fatal)
+# ============================================================================
+
+# Refresh the list with: code --list-extensions > vscode/extensions.txt
+bootstrap_vscode_extensions() {
+  step "Installing VS Code extensions (best-effort)"
+  # Full path: `code` isn't on PATH when the app was installed by hand.
+  local code="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+  local installed ext failed=()
+  if ! installed="$("$code" --list-extensions)"; then
+    echo "  WARN: can't run the VS Code CLI ($code), skipping extensions."
+    return
+  fi
+  while IFS= read -r ext || [[ -n "$ext" ]]; do
+    [[ -n "$ext" ]] || continue
+    grep -qixF -- "$ext" <<<"$installed" && continue
+    echo "  installing: $ext"
+    # </dev/null so the CLI can't eat the rest of the list
+    "$code" --install-extension "$ext" </dev/null >/dev/null || failed+=("$ext")
+  done < "$DOTFILES_DIR/vscode/extensions.txt"
+  if ((${#failed[@]})); then
+    echo "  WARN: couldn't install: ${failed[*]}"
+  else
+    echo "  all extensions installed."
+  fi
+}
+
+# ============================================================================
 # Claude Code config: links, mods and plugins, then a check (best-effort)
 # ============================================================================
 
@@ -681,6 +720,7 @@ main() {
   setup_herdr
   setup_claude_code
   setup_ghostty
+  setup_vscode
 
   link_dotfiles
   setup_git_config
@@ -688,6 +728,7 @@ main() {
 
   bootstrap_nvim_plugins
   bootstrap_yazi_plugins
+  bootstrap_vscode_extensions
   setup_claude_config
   setup_codex_config
   setup_pi_config
