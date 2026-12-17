@@ -1,0 +1,12 @@
+{
+    "name": "copy-toast",
+    "displayName": "Copy Toast",
+    "description": "Runs a copy command, then shows what is on the clipboard.",
+    "publisher": "jacky",
+    "version": "0.0.1",
+    "engines": { "vscode": "^1.80.0" },
+    "extensionKind": ["ui"],
+    "main": "./extension.js",
+    "activationEvents": ["onCommand:copyToast.run"],
+    "contributes": {}
+}

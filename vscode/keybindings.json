@@ -338,19 +338,14 @@
         }
     },
     {
-        "key": "shift+cmd+c",
-        "command": "copyFilePath",
-        "when": "!editorFocus"
+        "key": "cmd+y p",
+        "command": "copyToast.run",
+        "args": "copyFilePath"
     },
     {
         "key": "alt+cmd+c",
         "command": "-copyFilePath",
         "when": "!editorFocus"
-    },
-    {
-        "key": "shift+alt+c",
-        "command": "copyFilePath",
-        "when": "editorFocus"
     },
     {
         "key": "cmd+k alt+cmd+c",
@@ -555,19 +550,14 @@
         "when": "!isMergeEditor"
     },
     {
-        "key": "ctrl+shift+c",
-        "command": "copyRelativeFilePath",
-        "when": "!editorFocus"
+        "key": "cmd+y r",
+        "command": "copyToast.run",
+        "args": "copyRelativeFilePath"
     },
     {
         "key": "shift+alt+cmd+c",
         "command": "-copyRelativeFilePath",
         "when": "!editorFocus"
-    },
-    {
-        "key": "ctrl+shift+c",
-        "command": "copyRelativeFilePath",
-        "when": "editorFocus"
     },
     {
         "key": "cmd+k shift+alt+cmd+c",
@@ -608,8 +598,9 @@
         "when": "canNavigateBack"
     },
     {
-        "key": "cmd+l",
-        "command": "copy-relative-path-and-line-numbers.both",
+        "key": "cmd+y l",
+        "command": "copyToast.run",
+        "args": "copy-relative-path-and-line-numbers.both",
         "when": "editorTextFocus"
     },
     {
@@ -618,8 +609,9 @@
         "when": "editorTextFocus"
     },
     {
-        "key": "shift+cmd+c",
-        "command": "fileutils.copyFileName"
+        "key": "cmd+y c",
+        "command": "copyToast.run",
+        "args": "fileutils.copyFileName"
     },
     {
         "key": "alt+,",
