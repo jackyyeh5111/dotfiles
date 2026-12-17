@@ -63,7 +63,7 @@
         "command": "workbench.action.toggleEditorWidths"
     },
     {
-        "key": "alt+/",
+        "key": "alt+[",
         "command": "workbench.action.compareEditor.nextChange",
         "when": "textCompareEditorVisible"
     },
@@ -73,7 +73,7 @@
         "when": "textCompareEditorVisible"
     },
     {
-        "key": "shift+alt+/",
+        "key": "alt+]",
         "command": "workbench.action.compareEditor.previousChange",
         "when": "textCompareEditorVisible"
     },
@@ -81,6 +81,28 @@
         "key": "shift+alt+f5",
         "command": "-workbench.action.compareEditor.previousChange",
         "when": "textCompareEditorVisible"
+    },
+    // Like nvim: in a file with conflicts, jump between those instead.
+    // Keep below the diff keys above, since later entries win.
+    {
+        "key": "alt+[",
+        "command": "merge-conflict.next",
+        "when": "!isMergeEditor && git.activeResourceHasMergeConflicts"
+    },
+    {
+        "key": "alt+]",
+        "command": "merge-conflict.previous",
+        "when": "!isMergeEditor && git.activeResourceHasMergeConflicts"
+    },
+    {
+        "key": "alt+[",
+        "command": "merge.goToNextUnhandledConflict",
+        "when": "isMergeEditor"
+    },
+    {
+        "key": "alt+]",
+        "command": "merge.goToPreviousUnhandledConflict",
+        "when": "isMergeEditor"
     },
     {
         "key": "ctrl+down",
@@ -521,16 +543,6 @@
         "key": "alt+n",
         "command": "git.clean",
         "when": "!operationInProgress"
-    },
-    {
-        "key": "alt+m",
-        "command": "merge-conflict.next",
-        "when": "!isMergeEditor"
-    },
-    {
-        "key": "shift+alt+m",
-        "command": "merge-conflict.previous",
-        "when": "!isMergeEditor"
     },
     {
         "key": "alt+.",
