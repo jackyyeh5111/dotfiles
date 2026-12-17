@@ -205,7 +205,7 @@
         "command": "extension.aceJump.selection"
     },
     {
-        "key": "alt+s",
+        "key": "alt+p",
         "command": "diffEditor.switchSide",
         "when": "isInDiffEditor"
     },
