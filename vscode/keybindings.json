@@ -33,6 +33,19 @@
         "command": "workbench.scm.action.focusNextResourceGroup",
         "when": "workbench.scm.active"
     },
+    // In the git Changes list, Enter opens the file and hides the sidebar.
+    // The treeElement checks skip headers and folders, which still fold.
+    {
+        "key": "enter",
+        "command": "runCommands",
+        "args": {
+            "commands": [
+                "list.select",
+                "workbench.action.closeSidebar"
+            ]
+        },
+        "when": "focusedView == 'workbench.scm' && listFocus && !inputFocus && !treeElementCanCollapse && !treeElementCanExpand"
+    },
     {
         "key": "ctrl+shift+g",
         "command": "-workbench.view.scm",
@@ -61,6 +74,19 @@
     {
         "key": "alt+.",
         "command": "workbench.action.toggleEditorWidths"
+    },
+    // In a side-by-side diff, enlarge the focused side instead (vscode/diff-pane).
+    {
+        "key": "alt+.",
+        "command": "diffPane.toggle",
+        "args": "left",
+        "when": "isInDiffLeftEditor && !diffEditorInlineMode"
+    },
+    {
+        "key": "alt+.",
+        "command": "diffPane.toggle",
+        "args": "right",
+        "when": "isInDiffRightEditor && !diffEditorInlineMode"
     },
     {
         "key": "alt+[",
@@ -419,6 +445,10 @@
     },
     {
         "key": "cmd+j",
+        "command": "-workbench.action.togglePanel"
+    },
+    {
+        "key": "cmd+j",
         "command": "bookmarks.jumpToPrevious",
         "when": "editorTextFocus"
     },
@@ -596,6 +626,12 @@
         "key": "ctrl+-",
         "command": "-workbench.action.navigateBack",
         "when": "canNavigateBack"
+    },
+    // Jump back like nvim; the terminal keeps its own ctrl+o
+    {
+        "key": "ctrl+o",
+        "command": "workbench.action.navigateBack",
+        "when": "!terminalFocus"
     },
     {
         "key": "cmd+y l",

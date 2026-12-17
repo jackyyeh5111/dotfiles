@@ -646,10 +646,10 @@ bootstrap_vscode_extensions() {
   # Full path: `code` isn't on PATH when the app was installed by hand.
   local code="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
   local installed ext failed=()
-  # Our own extension, not on the marketplace. Goes first, so the loop below
-  # finds it installed if it's in the list.
-  bash "$DOTFILES_DIR/vscode/copy-toast/install.sh" \
-    || echo "  WARN: couldn't install vscode/copy-toast."
+  # Our own extensions, not on the marketplace. They go first, so the loop
+  # below finds them installed if they're in the list.
+  bash "$DOTFILES_DIR/vscode/install_local_extensions.sh" \
+    || echo "  WARN: couldn't install the extensions in vscode/."
   if ! installed="$("$code" --list-extensions)"; then
     echo "  WARN: can't run the VS Code CLI ($code), skipping extensions."
     return

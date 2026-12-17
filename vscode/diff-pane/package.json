@@ -1,0 +1,25 @@
+{
+    "name": "diff-pane",
+    "displayName": "Diff Pane",
+    "description": "Enlarges one side of the diff editor, or makes both even again.",
+    "publisher": "jacky",
+    "version": "0.0.1",
+    "engines": { "vscode": "^1.80.0" },
+    "extensionKind": ["ui"],
+    "main": "./extension.js",
+    "activationEvents": ["onCommand:diffPane.toggle"],
+    "contributes": {
+        "configuration": {
+            "properties": {
+                "diffEditor.splitViewDefaultRatio": {
+                    "type": "number",
+                    "default": 0.5,
+                    "minimum": 0.1,
+                    "maximum": 0.9,
+                    "scope": "application",
+                    "description": "Share of the diff editor's width given to the left side."
+                }
+            }
+        }
+    }
+}

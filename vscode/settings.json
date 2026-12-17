@@ -194,6 +194,7 @@
     "diffEditor.maxComputationTime": 0,
     "chat.viewSessions.orientation": "stacked",
     "claudeCode.hideOnboarding": true,
+    "diffEditor.splitViewDefaultRatio": 0.15,
 
     // "workbench.colorCustomizations": {
     //     "editor.lineHighlightBorder": "#90a4ae", // Subtle bluish-gray line (used in many themes)
