@@ -966,9 +966,7 @@ local visual_multi = {
     branch = "master",
     event = "VeryLazy",
     init = function()
-        vim.g.VM_maps = {
-            ["Add Cursor Down"] = "<D-A-j>",
-            ["Add Cursor Up"] = "<D-A-k>",
+        local maps = {
             -- \\A default: "Select All" selects all occurrences of the word
             -- under the cursor (normal mode), "Visual All" does the same for
             -- the current visual selection (visual mode). Both share \\A by
@@ -983,6 +981,13 @@ local visual_multi = {
             -- Exactly the "cursor per selected line, skip empty lines" behavior.
             ["Visual Cursors"] = "<M-I>",
         }
+        -- nvim 0.13 adds cursors natively with these keys (keymaps.lua)
+        -- (Fill a local table: vim.g.VM_maps[...] = ... would edit a copy.)
+        if vim.fn.has("nvim-0.13") == 0 then
+            maps["Add Cursor Down"] = "<D-A-j>"
+            maps["Add Cursor Up"] = "<D-A-k>"
+        end
+        vim.g.VM_maps = maps
 
         -- Match the global H/L remap (keymaps.lua: H -> ^, L -> $) inside VM's
         -- own motion handling, since VM intercepts h/j/k/l/etc. itself while

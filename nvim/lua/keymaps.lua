@@ -194,7 +194,25 @@ vim.keymap.set('i', '<C-S-l>', '<C-o>$', { noremap = true, silent = true, desc =
 vim.keymap.set({ "n", "v" }, "<C-j>", "5j", { noremap = true, silent = true, desc = "Jump down 5 lines" })
 vim.keymap.set({ "n", "v" }, "<C-k>", "5k", { noremap = true, silent = true, desc = "Jump up 5 lines" })
 vim.keymap.set({ "n", "v" }, "<C-h>", "5h", { noremap = true, silent = true, desc = "Jump left 5 lines" })
-vim.keymap.set({ "n", "v" }, "<C-l>", "5l", { noremap = true, silent = true, desc = "Jump right 5 lines" })
+-- <C-l> also clears nvim 0.13's multicursors (:help mcursor-clear) when any
+-- are placed. The cursors are extmarks in this namespace.
+local mcursor_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+vim.keymap.set({ "n", "v" }, "<C-l>", function()
+    if #vim.api.nvim_buf_get_extmarks(0, mcursor_ns, 0, -1, { limit = 1 }) == 0 then
+        return "5l"
+    end
+    -- Not inside the expr mapping itself, where buffer changes are blocked
+    vim.schedule(function() vim.api.nvim_buf_clear_namespace(0, mcursor_ns, 0, -1) end)
+    return ""
+end, { expr = true, silent = true, desc = "Clear multicursors, else jump right 5" })
+
+-- Opt+Cmd+j/k: leave a cursor here and move to the line below/above, using
+-- nvim 0.13's built-in multicursor. "1Q" only adds, never removes, a cursor.
+-- Older nvim keeps vim-visual-multi on these keys (plugins.lua).
+if vim.fn.has("nvim-0.13") == 1 then
+    vim.keymap.set("n", "<D-A-j>", "1Qj", { noremap = true, silent = true, desc = "Add cursor, move down" })
+    vim.keymap.set("n", "<D-A-k>", "1Qk", { noremap = true, silent = true, desc = "Add cursor, move up" })
+end
 
 -- Move to first non-blank character (Normal + Visual)
 vim.keymap.set({ "n", "v" }, "H", "^", { noremap = true, silent = true, desc = "Go to line start (non-blank)" })
