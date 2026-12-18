@@ -90,6 +90,10 @@ end
 keymap("v", "<", "<gv^", desc("Dedent and reselect"))
 keymap("v", ">", ">gv^", desc("Indent and reselect"))
 
+-- Visual y leaves the cursor where it was, not at the selection's start:
+-- gv reselects with the cursor back in place, <Esc> then drops the selection.
+keymap("x", "y", "ygv<Esc>", desc("Yank, keep cursor in place"))
+
 -- Yank to system clipboard with Cmd+C (requires terminal to forward <D-c> to nvim)
 keymap("v", "<D-c>", '"+y', desc("Yank to system clipboard"))
 
@@ -194,24 +198,46 @@ vim.keymap.set('i', '<C-S-l>', '<C-o>$', { noremap = true, silent = true, desc =
 vim.keymap.set({ "n", "v" }, "<C-j>", "5j", { noremap = true, silent = true, desc = "Jump down 5 lines" })
 vim.keymap.set({ "n", "v" }, "<C-k>", "5k", { noremap = true, silent = true, desc = "Jump up 5 lines" })
 vim.keymap.set({ "n", "v" }, "<C-h>", "5h", { noremap = true, silent = true, desc = "Jump left 5 lines" })
--- <C-l> also clears nvim 0.13's multicursors (:help mcursor-clear) when any
--- are placed. The cursors are extmarks in this namespace.
-local mcursor_ns = vim.api.nvim_create_namespace("nvim.multicursor")
-vim.keymap.set({ "n", "v" }, "<C-l>", function()
-    if #vim.api.nvim_buf_get_extmarks(0, mcursor_ns, 0, -1, { limit = 1 }) == 0 then
-        return "5l"
-    end
-    -- Not inside the expr mapping itself, where buffer changes are blocked
-    vim.schedule(function() vim.api.nvim_buf_clear_namespace(0, mcursor_ns, 0, -1) end)
-    return ""
-end, { expr = true, silent = true, desc = "Clear multicursors, else jump right 5" })
+vim.keymap.set({ "n", "v" }, "<C-l>", "5l", { noremap = true, silent = true, desc = "Jump right 5 lines" })
 
--- Opt+Cmd+j/k: leave a cursor here and move to the line below/above, using
--- nvim 0.13's built-in multicursor. "1Q" only adds, never removes, a cursor.
--- Older nvim keeps vim-visual-multi on these keys (plugins.lua).
+-- nvim 0.13's built-in multicursor. Older nvim keeps vim-visual-multi on
+-- these keys (plugins.lua).
 if vim.fn.has("nvim-0.13") == 1 then
+    -- The cursors are extmarks in this namespace (:help mcursor-api)
+    local mcursor_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+
+    -- <Esc> and <C-c> clear the cursors when any are placed, and act as
+    -- usual otherwise.
+    local function clear_cursors_or(key)
+        return function()
+            if #vim.api.nvim_buf_get_extmarks(0, mcursor_ns, 0, -1, { limit = 1 }) == 0 then
+                return key
+            end
+            -- Not inside the expr mapping itself, where buffer changes are blocked
+            vim.schedule(function() vim.api.nvim_buf_clear_namespace(0, mcursor_ns, 0, -1) end)
+            return ""
+        end
+    end
+    for _, key in ipairs({ "<Esc>", "<C-c>" }) do
+        vim.keymap.set("n", key, clear_cursors_or(key), { expr = true, silent = true, desc = "Clear multicursors" })
+    end
+
+    -- Opt+Cmd+j/k: leave a cursor here and move to the line below/above.
+    -- "1Q" only adds, never removes, a cursor.
     vim.keymap.set("n", "<D-A-j>", "1Qj", { noremap = true, silent = true, desc = "Add cursor, move down" })
     vim.keymap.set("n", "<D-A-k>", "1Qk", { noremap = true, silent = true, desc = "Add cursor, move up" })
+
+    -- Opt+Enter: a cursor on every match of the word under the cursor, or of
+    -- the selected text. "zqn" places one at each match of the last search.
+    vim.keymap.set("n", "<M-CR>", "zq*", { noremap = true, silent = true, desc = "Cursor on every match of word" })
+    vim.keymap.set("x", "<M-CR>", function()
+        local text = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = vim.fn.mode() })
+        -- Very nomagic (\V): match the text literally, newlines included
+        vim.fn.setreg("/", "\\V" .. table.concat(vim.tbl_map(function(l)
+            return vim.fn.escape(l, "\\")
+        end, text), "\\n"))
+        return "<Esc>zqn"
+    end, { expr = true, silent = true, desc = "Cursor on every match of selection" })
 end
 
 -- Move to first non-blank character (Normal + Visual)

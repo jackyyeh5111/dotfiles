@@ -967,13 +967,6 @@ local visual_multi = {
     event = "VeryLazy",
     init = function()
         local maps = {
-            -- \\A default: "Select All" selects all occurrences of the word
-            -- under the cursor (normal mode), "Visual All" does the same for
-            -- the current visual selection (visual mode). Both share \\A by
-            -- default, so both need remapping to keep <M-CR> working in
-            -- either mode.
-            ["Select All"] = "<M-CR>",
-            ["Visual All"] = "<M-CR>",
             -- Visual Cursors (\\c default): from a visual selection, drops one
             -- cursor per line at the column where the selection started, and
             -- (for linewise/V selections, via VM_autoremove_empty_lines which
@@ -986,6 +979,13 @@ local visual_multi = {
         if vim.fn.has("nvim-0.13") == 0 then
             maps["Add Cursor Down"] = "<D-A-j>"
             maps["Add Cursor Up"] = "<D-A-k>"
+            -- \\A default: "Select All" selects all occurrences of the word
+            -- under the cursor (normal mode), "Visual All" does the same for
+            -- the current visual selection (visual mode). Both share \\A by
+            -- default, so both need remapping to keep <M-CR> working in
+            -- either mode.
+            maps["Select All"] = "<M-CR>"
+            maps["Visual All"] = "<M-CR>"
         end
         vim.g.VM_maps = maps
 
