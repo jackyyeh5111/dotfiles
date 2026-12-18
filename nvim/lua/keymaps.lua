@@ -200,8 +200,7 @@ vim.keymap.set({ "n", "v" }, "<C-k>", "5k", { noremap = true, silent = true, des
 vim.keymap.set({ "n", "v" }, "<C-h>", "5h", { noremap = true, silent = true, desc = "Jump left 5 lines" })
 vim.keymap.set({ "n", "v" }, "<C-l>", "5l", { noremap = true, silent = true, desc = "Jump right 5 lines" })
 
--- nvim 0.13's built-in multicursor. Older nvim keeps vim-visual-multi on
--- these keys (plugins.lua).
+-- nvim 0.13's built-in multicursor (older nvim has none)
 if vim.fn.has("nvim-0.13") == 1 then
     -- The cursors are extmarks in this namespace (:help mcursor-api)
     local mcursor_ns = vim.api.nvim_create_namespace("nvim.multicursor")

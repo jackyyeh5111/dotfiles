@@ -63,20 +63,6 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 })
 diff_highlights()
 
--- vim-visual-multi's extend-mode selection (VM_Extend) should look the same
--- as Neovim's builtin visual-mode selection (Visual). Link rather than copy
--- the color so they stay in sync automatically if Visual is ever retuned.
--- Re-applied on ColorScheme since it resets highlight links too.
-local function selection_highlights()
-    vim.api.nvim_set_hl(0, "VM_Extend", { link = "Visual" })
-end
-
-vim.api.nvim_create_autocmd("ColorScheme", {
-    group = vim.api.nvim_create_augroup("UserSelectionHighlights", { clear = true }),
-    callback = selection_highlights,
-})
-selection_highlights()
-
 -- Telescope config
 local telescope = {
     "nvim-telescope/telescope.nvim",
@@ -961,80 +947,6 @@ local diffview = {
     end,
 }
 
-local visual_multi = {
-    "mg979/vim-visual-multi",
-    branch = "master",
-    event = "VeryLazy",
-    init = function()
-        local maps = {
-            -- Visual Cursors (\\c default): from a visual selection, drops one
-            -- cursor per line at the column where the selection started, and
-            -- (for linewise/V selections, via VM_autoremove_empty_lines which
-            -- defaults on) automatically skips lines with no character there.
-            -- Exactly the "cursor per selected line, skip empty lines" behavior.
-            ["Visual Cursors"] = "<M-I>",
-        }
-        -- nvim 0.13 adds cursors natively with these keys (keymaps.lua)
-        -- (Fill a local table: vim.g.VM_maps[...] = ... would edit a copy.)
-        if vim.fn.has("nvim-0.13") == 0 then
-            maps["Add Cursor Down"] = "<D-A-j>"
-            maps["Add Cursor Up"] = "<D-A-k>"
-            -- \\A default: "Select All" selects all occurrences of the word
-            -- under the cursor (normal mode), "Visual All" does the same for
-            -- the current visual selection (visual mode). Both share \\A by
-            -- default, so both need remapping to keep <M-CR> working in
-            -- either mode.
-            maps["Select All"] = "<M-CR>"
-            maps["Visual All"] = "<M-CR>"
-        else
-            -- VM always maps <C-n>; "" frees it for nvim's own cursors
-            maps["Find Under"] = ""
-            maps["Find Subword Under"] = ""
-        end
-        vim.g.VM_maps = maps
-
-        -- Match the global H/L remap (keymaps.lua: H -> ^, L -> $) inside VM's
-        -- own motion handling, since VM intercepts h/j/k/l/etc. itself while
-        -- multiple cursors are active and doesn't fall back to normal buffer
-        -- mappings for them.
-        vim.g.VM_custom_motions = {
-            H = "^",
-            L = "$",
-        }
-
-        -- VM hijacks the whole statusline by default (g:VM_set_statusline == 2),
-        -- which blanks out lualine entirely while multi-cursor is active. Turn
-        -- that off so lualine keeps rendering (see the VM-aware component in
-        -- the lualine config below) instead of VM's own statusline.
-        vim.g.VM_set_statusline = 0
-
-        -- VM_maps only accepts one key per action, and "Exit" already owns <Esc>.
-        -- Add <C-c> as a second exit key by hooking the autocmd VM fires right
-        -- after it sets up its buffer-local mappings, and remove it again on
-        -- exit -- VM only unmaps its own buffer-local keys, not ours, so
-        -- leaving this mapped after exit calls <Plug>(VM-Exit) against a
-        -- buffer whose VM state has already been torn down (E716: Key not
-        -- present in Dictionary: "Vars").
-        local buf
-        vim.api.nvim_create_autocmd("User", {
-            pattern = "visual_multi_mappings",
-            callback = function()
-                buf = vim.api.nvim_get_current_buf()
-                vim.keymap.set("n", "<C-c>", "<Plug>(VM-Exit)",
-                    { buffer = buf, desc = "Exit visual-multi" })
-            end,
-        })
-        vim.api.nvim_create_autocmd("User", {
-            pattern = "visual_multi_exit",
-            callback = function()
-                if buf and vim.api.nvim_buf_is_valid(buf) then
-                    pcall(vim.keymap.del, "n", "<C-c>", { buffer = buf })
-                end
-            end,
-        })
-    end,
-}
-
 local nvim_autopairs = {
     "windwp/nvim-autopairs",
     event = "InsertEnter",
@@ -1123,21 +1035,6 @@ local lualine = {
             sections = {
                 lualine_a = {
                     "mode",
-                    -- vim-visual-multi never leaves normal mode (mode()
-                    -- stays "n" the whole time you have multiple cursors),
-                    -- so the plain "mode" component above is stuck on
-                    -- NORMAL and can't tell extend/cursor/insert apart.
-                    -- Read VM's own state instead.
-                    function()
-                        if not vim.b.visual_multi then
-                            return ""
-                        end
-                        local m = vim.fn.mode()
-                        if m:match("^[iR]") then
-                            return "VM-INSERT"
-                        end
-                        return (vim.g.Vm and vim.g.Vm.extend_mode == 1) and "VM-EXTEND" or "VM-CURSOR"
-                    end,
                 },
                 lualine_b = {},
                 lualine_c = {},
@@ -1316,7 +1213,6 @@ return {
     diffview,
     harpoon,
     nvim_autopairs,
-    visual_multi,
     render_markdown,
     todo_comments,
     flash,
