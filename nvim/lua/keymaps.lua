@@ -62,6 +62,18 @@ keymap("n", "<A-S-k>", ":t-1<CR>", desc("Duplicate line above"))
 -- gO (outline in help/LSP buffers).
 vim.keymap.set('n', 'go', ']<Space>', { remap = true, desc = 'Add blank line below' })
 vim.keymap.set('n', 'gO', '[<Space>', { remap = true, desc = 'Add blank line above' })
+-- The opposite of J: split the line at the space under the cursor (that
+-- space goes away), or right before the cursor if it's not on a space. The
+-- new line keeps this line's indent, unlike r<CR>, which re-indents it.
+vim.keymap.set('n', 'g<CR>', function()
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  local line = vim.api.nvim_get_current_line()
+  local indent = line:match('^%s*')
+  local left = line:sub(1, col):gsub('%s+$', '')
+  local right = indent .. line:sub(col + 1):gsub('^%s+', '')
+  vim.api.nvim_buf_set_lines(0, row - 1, row, false, { left, right })
+  vim.api.nvim_win_set_cursor(0, { row + 1, #indent })
+end, { desc = 'Split line at cursor' })
 
 -- Insert --
 -- Press jk fast to exit insert mode
