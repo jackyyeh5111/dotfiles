@@ -30,7 +30,7 @@ BREW_PREFIX=""
 ARCH_NVIM=""
 ARCH_RUST=""  # release names: x86_64-apple-darwin, aarch64-apple-darwin
 ARCH_GO=""    # fzf's release names: darwin_amd64, darwin_arm64
-NVIM_VERSION="0.12.6"
+NVIM_VERSION="0.13.0"
 
 # ~/.local/bin holds user-installed tools (Claude Code lands here). .zshrc.mac
 # adds it to PATH too, but add it here as well so this script's own run can
