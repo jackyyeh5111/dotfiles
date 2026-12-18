@@ -227,17 +227,30 @@ if vim.fn.has("nvim-0.13") == 1 then
     vim.keymap.set("n", "<D-A-j>", "1Qj", { noremap = true, silent = true, desc = "Add cursor, move down" })
     vim.keymap.set("n", "<D-A-k>", "1Qk", { noremap = true, silent = true, desc = "Add cursor, move up" })
 
+    -- Ctrl+n and Opt+Enter end with :nohlsearch: the search highlight would
+    -- cover the cursors' highlight (MCursor), so they'd look like they're gone.
+
     -- Opt+Enter: a cursor on every match of the word under the cursor, or of
     -- the selected text. "zqn" places one at each match of the last search.
-    vim.keymap.set("n", "<M-CR>", "zq*", { noremap = true, silent = true, desc = "Cursor on every match of word" })
+    vim.keymap.set("n", "<M-CR>", "zq*<Cmd>nohlsearch<CR>", { noremap = true, silent = true, desc = "Cursor on every match of word" })
     vim.keymap.set("x", "<M-CR>", function()
         local text = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = vim.fn.mode() })
         -- Very nomagic (\V): match the text literally, newlines included
         vim.fn.setreg("/", "\\V" .. table.concat(vim.tbl_map(function(l)
             return vim.fn.escape(l, "\\")
         end, text), "\\n"))
-        return "<Esc>zqn"
+        return "<Esc>zqn<Cmd>nohlsearch<CR>"
     end, { expr = true, silent = true, desc = "Cursor on every match of selection" })
+
+    -- Ctrl+n: leave a cursor here and jump to the next match, like VS Code's
+    -- Cmd+d. The first press searches for the word under the cursor ("*N"
+    -- lands on its start); later presses reuse that search.
+    vim.keymap.set("n", "<C-n>", function()
+        if #vim.api.nvim_buf_get_extmarks(0, mcursor_ns, 0, -1, { limit = 1 }) == 0 then
+            return "*N1Qn<Cmd>nohlsearch<CR>"
+        end
+        return "1Qn<Cmd>nohlsearch<CR>"
+    end, { expr = true, silent = true, desc = "Add cursor, go to next match" })
 end
 
 -- Move to first non-blank character (Normal + Visual)

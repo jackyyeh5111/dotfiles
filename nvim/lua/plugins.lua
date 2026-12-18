@@ -986,6 +986,10 @@ local visual_multi = {
             -- either mode.
             maps["Select All"] = "<M-CR>"
             maps["Visual All"] = "<M-CR>"
+        else
+            -- VM always maps <C-n>; "" frees it for nvim's own cursors
+            maps["Find Under"] = ""
+            maps["Find Subword Under"] = ""
         end
         vim.g.VM_maps = maps
 
