@@ -222,10 +222,27 @@ if vim.fn.has("nvim-0.13") == 1 then
         vim.keymap.set("n", key, clear_cursors_or(key), { expr = true, silent = true, desc = "Clear multicursors" })
     end
 
+    -- Follow mode on by default: w, j, fx and other moves carry every cursor.
+    -- q= still toggles it.
+    vim.o.follow = true
+    -- Runs keys with follow mode off ("2q="), so their moves don't drag the
+    -- other cursors along, then turns it back on ("1q=") if it was on. Q
+    -- would also turn it off for good.
+    local function keep_follow(keys)
+        return function()
+            if not vim.bo.follow then
+                return keys
+            end
+            return "2q=" .. keys .. "1q="
+        end
+    end
+    vim.keymap.set("n", "Q", keep_follow("Q"), { expr = true, silent = true, desc = "Toggle a cursor, keep follow mode" })
+
     -- Opt+Cmd+j/k: leave a cursor here and move to the line below/above.
-    -- "1Q" only adds, never removes, a cursor.
-    vim.keymap.set("n", "<D-A-j>", "1Qj", { noremap = true, silent = true, desc = "Add cursor, move down" })
-    vim.keymap.set("n", "<D-A-k>", "1Qk", { noremap = true, silent = true, desc = "Add cursor, move up" })
+    -- "1Q" only adds, never removes, a cursor, and keeps the j/k from moving
+    -- the other cursors.
+    vim.keymap.set("n", "<D-A-j>", keep_follow("1Qj"), { expr = true, silent = true, desc = "Add cursor, move down" })
+    vim.keymap.set("n", "<D-A-k>", keep_follow("1Qk"), { expr = true, silent = true, desc = "Add cursor, move up" })
 
     -- Ctrl+n and Opt+Enter end with :nohlsearch: the search highlight would
     -- cover the cursors' highlight (MCursor), so they'd look like they're gone.
@@ -247,9 +264,9 @@ if vim.fn.has("nvim-0.13") == 1 then
     -- lands on its start); later presses reuse that search.
     vim.keymap.set("n", "<C-n>", function()
         if #vim.api.nvim_buf_get_extmarks(0, mcursor_ns, 0, -1, { limit = 1 }) == 0 then
-            return "*N1Qn<Cmd>nohlsearch<CR>"
+            return keep_follow("*N1Qn")() .. "<Cmd>nohlsearch<CR>"
         end
-        return "1Qn<Cmd>nohlsearch<CR>"
+        return keep_follow("1Qn")() .. "<Cmd>nohlsearch<CR>"
     end, { expr = true, silent = true, desc = "Add cursor, go to next match" })
 end
 
